@@ -26,7 +26,9 @@ function replaceTextVariables(
   for (const [varName, varValue] of Object.entries(textVariables)) {
     // Create regex that handles optional whitespace around variable name
     const variablePattern = new RegExp(`{{\\s*${varName}\\s*}}`, "g");
-    result = result.replace(variablePattern, varValue);
+    // Function replacer inserts the value literally. A string replacement would
+    // treat $$, $&, $`, and $' as special patterns.
+    result = result.replace(variablePattern, () => varValue);
   }
   return result;
 }
