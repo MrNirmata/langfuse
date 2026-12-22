@@ -27,6 +27,7 @@ import {
   groupUniqArrayArray,
   groupUniqArrayArrayIf,
   groupUniqArrayIf,
+  cast,
   ifElse,
   ifNull,
   isNull,
@@ -548,21 +549,26 @@ const millisecondsSinceStart = scopedToEvents(
 
 /**
  * {@link millisecondsSinceStart} in seconds:
- * `if(isNull(end), null, dateDiff('millisecond', e.start_time, end) / 1000)`.
+ * `CAST(if(isNull(end), null, dateDiff('millisecond', e.start_time, end) / 1000), 'Nullable(Float64)')`.
+ * The CAST keeps the seconds value Nullable(Float64) for both empty and
+ * non-empty result sets.
  */
 export const secondsSinceStart = scopedToEvents(
   (
     eb: EventsExpressionBuilder,
     end: "e.end_time" | "e.completion_start_time",
   ) =>
-    ifElse(
-      isNull(eb.ref(end)),
-      literal(null),
-      eb(
-        dateDiff("millisecond", eb.ref("e.start_time"), eb.ref(end)),
-        "/",
-        literal(1000),
+    cast<number | null>(
+      ifElse(
+        isNull(eb.ref(end)),
+        literal(null),
+        eb(
+          dateDiff("millisecond", eb.ref("e.start_time"), eb.ref(end)),
+          "/",
+          literal(1000),
+        ),
       ),
+      "Nullable(Float64)",
     ),
 );
 

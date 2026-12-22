@@ -1759,9 +1759,9 @@ export const getTraceIdsForObservations = async (
 // other field selects the table column of the same name.
 const LEGACY_OBSERVATION_EXPORT_SQL_OVERRIDES: Record<string, string> = {
   latency:
-    "if(isNull(end_time), NULL, date_diff('millisecond', start_time, end_time) / 1000) as latency",
+    "CAST(if(isNull(end_time), NULL, date_diff('millisecond', start_time, end_time) / 1000), 'Nullable(Float64)') as latency",
   time_to_first_token:
-    "if(isNull(completion_start_time), NULL, date_diff('millisecond', start_time, completion_start_time) / 1000) as time_to_first_token",
+    "CAST(if(isNull(completion_start_time), NULL, date_diff('millisecond', start_time, completion_start_time) / 1000), 'Nullable(Float64)') as time_to_first_token",
   model_id: "internal_model_id as model_id",
 };
 
